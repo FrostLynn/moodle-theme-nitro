@@ -14,19 +14,25 @@ Standalone Moodle 4.5+ / 5.x **Boost** child theme (`theme_nitro`) paired with a
   - Learner portal: **Beranda**, **Course**, **Grade**, and printable **Sertifikat**.
   - Optional WhatsApp OTP configuration under **Site administration > Plugins > Local plugins > Nitro Learning Portal**.
 
-## Packaging & Installation
+## Releases & Installation
 
-Run the packaging script to generate upload-ready ZIP files for Moodle:
+Download the latest `local_nitro.zip` and `theme_nitro.zip` directly from the [GitHub Releases](https://github.com/FrostLynn/moodle-theme-nitro/releases) page.
+
+To publish a new release automatically via GitHub Actions:
 
 ```bash
-./scripts/package.sh
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
-Then in Moodle (**Site administration > Plugins > Install plugins**):
+You can also trigger a release manually from **Actions > Release Nitro Packages > Run workflow**.
+
+To install in Moodle (**Site administration > Plugins > Install plugins**):
 
 1. Upload and install `local_nitro.zip` (`local_nitro`).
-2. Upload and install `nitro.zip` (`theme_nitro`).
+2. Upload and install `theme_nitro.zip` (`theme_nitro`).
 3. Activate **Nitro** under **Site administration > Appearance > Themes > Theme selector**.
+4. Customize colors, logo, and login artwork under **Site administration > Appearance > Themes > Nitro Settings**.
 
 ## License
 

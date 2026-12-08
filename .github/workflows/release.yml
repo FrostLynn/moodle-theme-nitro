@@ -1,0 +1,55 @@
+name: Release Nitro Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v2.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint PHP files
+        run: |
+          find theme/nitro local/nitro -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Build Moodle plugin ZIP archives
+        run: |
+          mkdir -p dist
+          (cd theme && zip -rq ../dist/theme_nitro.zip nitro -x '*/.DS_Store')
+          (cd local && zip -rq ../dist/local_nitro.zip nitro -x '*/.DS_Store')
+          (cd dist && sha256sum theme_nitro.zip local_nitro.zip > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Nitro LMS ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/theme_nitro.zip
+            dist/local_nitro.zip
+            dist/SHA256SUMS.txt
