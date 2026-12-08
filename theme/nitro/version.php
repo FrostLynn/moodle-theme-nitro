@@ -24,11 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120805;
+$plugin->version   = 2026120806;
 $plugin->requires  = 2024100700; // Moodle 4.5+ / 5.x compatible.
 $plugin->component = 'theme_nitro';
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '2.0.2';
+$plugin->release   = '2.1.0';
 $plugin->dependencies = [
     'theme_boost' => ANY_VERSION,
 ];

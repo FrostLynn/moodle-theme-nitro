@@ -37,6 +37,47 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
+     * Resolve topbar logo URL: Nitro theme setting -> Moodle compact logo -> default nitro-mark.svg.
+     *
+     * @return string
+     */
+    protected function nitro_logo_url(): string {
+        $custom = $this->page->theme->setting_file_url('logo', 'logo');
+        if (!empty($custom)) {
+            return (string)$custom;
+        }
+        $compact = $this->get_compact_logo_url(null, 44);
+        if ($compact) {
+            return $compact->out(false);
+        }
+        return $this->image_url('nitro-mark', 'theme_nitro')->out(false);
+    }
+
+    /**
+     * Resolve custom brand title and subtitle from Nitro settings with site fallbacks.
+     *
+     * @return array [title, subtitle]
+     */
+    protected function nitro_brand_labels(): array {
+        global $SITE;
+
+        $settings = $this->page->theme->settings;
+        $title = trim((string)($settings->brandtitle ?? ''));
+        if ($title === '') {
+            $title = 'Learning Portal';
+        }
+
+        $sub = trim((string)($settings->brandsub ?? ''));
+        if ($sub === '') {
+            $sitecontext = \context_course::instance(SITEID);
+            $sitename = format_string($SITE->fullname, true, ['context' => $sitecontext]);
+            $sub = $sitename !== '' ? $sitename : 'Nitro LMS';
+        }
+
+        return [$title, $sub];
+    }
+
+    /**
      * Context for the Nitro top bar (white brand header + horizontal pill menu).
      * Uses local_nitro when installed, and gracefully falls back to Moodle primary
      * navigation so the theme always renders cleanly even standalone.
@@ -44,25 +85,23 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return array
      */
     public function nitro_navbar(): array {
-        global $SITE, $USER;
+        global $USER;
 
         $this->nitro_inline_quiz_navigation();
 
-        $logourl = $this->get_compact_logo_url(null, 44);
-        $fallbacklogo = $this->image_url('nitro-mark', 'theme_nitro')->out(false);
+        $logourl = $this->nitro_logo_url();
+        [$brandtitle, $brandsub] = $this->nitro_brand_labels();
 
         if (self::nitro_active()) {
             $ctx = \local_nitro\local\nav::navbar($this->page);
-            if (empty($ctx['logourl'])) {
-                $ctx['logourl'] = $logourl ? $logourl->out(false) : $fallbacklogo;
-            }
+            $ctx['logourl'] = $logourl;
+            $ctx['brandtitle'] = $brandtitle;
+            $ctx['brandsub'] = $brandsub;
             return $ctx;
         }
 
         // Standalone fallback when local_nitro is not installed yet.
         $loggedin = isloggedin() && !isguestuser();
-        $sitecontext = \context_course::instance(SITEID);
-        $sitename = format_string($SITE->fullname, true, ['context' => $sitecontext]);
 
         $navitems = [];
         $current = '';
@@ -105,9 +144,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return [
             'loggedin' => $loggedin,
             'homeurl' => (new moodle_url('/my/'))->out(false),
-            'logourl' => $logourl ? $logourl->out(false) : $fallbacklogo,
-            'brandtitle' => 'Learning Portal',
-            'brandsub' => $sitename !== '' ? $sitename : 'Nitro LMS',
+            'logourl' => $logourl,
+            'brandtitle' => $brandtitle,
+            'brandsub' => $brandsub,
             'navitems' => $navitems,
             'hasnavitems' => !empty($navitems),
             'fullname' => $loggedin ? fullname($USER) : '',
@@ -126,15 +165,17 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string
      */
     public function render_login(\core_auth\output\login $form) {
-        global $SITE;
-
         $context = $form->export_for_template($this);
-        $sitecontext = \context_course::instance(SITEID);
-        $sitename = format_string($SITE->fullname, true, ['context' => $sitecontext]);
+        [$brandtitle, $brandsub] = $this->nitro_brand_labels();
+
+        $customart = $this->page->theme->setting_file_url('loginart', 'loginart');
+        $arturl = !empty($customart)
+            ? (string)$customart
+            : (new moodle_url('/theme/nitro/pix/login-art.webp'))->out(false);
 
         $context->nitrologin = true;
-        $context->nitroarturl = (new moodle_url('/theme/nitro/pix/login-art.webp'))->out(false);
-        $context->nitrosubbrand = ($sitename !== '' ? $sitename : 'Nitro') . ' Learning Portal';
+        $context->nitroarturl = $arturl;
+        $context->nitrosubbrand = $brandsub . ' · ' . $brandtitle;
         $context->nitrowatab = false;
         $context->nitrootp = null;
 

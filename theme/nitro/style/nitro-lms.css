@@ -120,7 +120,7 @@ body.drawer-open-left #page {
     top: 0;
     z-index: 1050;
     width: 100%;
-    background: var(--nitro-surface, #fff);
+    background: var(--nitro-topbar-bg, var(--nitro-surface, #fff));
     font-family: var(--nitro-font);
 }
 
@@ -130,7 +130,7 @@ body.drawer-open-left #page {
     justify-content: space-between;
     gap: 12px;
     padding: 19px var(--nitro-gutter);
-    background: var(--nitro-surface, #fff);
+    background: var(--nitro-topbar-bg, var(--nitro-surface, #fff));
     border-bottom: 1px solid var(--nitro-border, #e8edf5);
 }
 
@@ -376,7 +376,7 @@ html[data-bs-theme="dark"] .nitro-theme-toggle .nitro-theme-toggle__to-light {
     justify-content: flex-start;
     gap: 10px;
     padding: 9px var(--nitro-gutter);
-    background: var(--nitro-surface, #fff);
+    background: var(--nitro-topbar-bg, var(--nitro-surface, #fff));
     border-bottom: 1px solid var(--nitro-border, #e7ebf2);
     overflow-x: auto;
     scrollbar-width: thin;
@@ -411,7 +411,7 @@ html[data-bs-theme="dark"] .nitro-theme-toggle .nitro-theme-toggle__to-light {
 
 .nitro-nav-link.active {
     color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
-    background: var(--nitro-tint-info, #edf3ff);
+    background: var(--nitro-primary-tint, var(--nitro-tint-info, #edf3ff));
 }
 
 /* =========================================================
