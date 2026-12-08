@@ -1,0 +1,2028 @@
+/**
+ * Nitro Learning Portal pages - ported 1:1 from "Preview Desktop.html".
+ * Everything is scoped to .nitro-ui so Moodle core pages are not affected.
+ */
+
+/* Our pages render their own heading; hide Moodle's duplicate header/breadcrumb. */
+body.nitro-page #page-header,
+body.nitro-page .secondary-navigation {
+    display: none !important;
+}
+
+.nitro-ui {
+    --blue: #1765ed;
+    --ink: #1b2942;
+    --muted: #7b879c;
+    --line: #e8edf6;
+    --cta: #f47a00;
+    --cta-dark: #db6700;
+    --m-blue: #1765ed;
+    --m-edge: #e7eaf1;
+    --shadow: 0 10px 34px rgba(42, 72, 122, .055);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink);
+}
+
+/* Dark mode: page tokens follow the --nitro-* palette defined by theme_nitro. */
+html[data-bs-theme="dark"] .nitro-ui {
+    --ink: var(--nitro-fg-strong);
+    --muted: var(--nitro-fg-muted);
+    --line: var(--nitro-border);
+    --m-edge: var(--nitro-border);
+    --shadow: 0 10px 34px rgba(0, 0, 0, .25);
+}
+
+.nitro-ui *,
+.nitro-ui *::before,
+.nitro-ui *::after {
+    box-sizing: border-box;
+}
+
+.nitro-ui a {
+    text-decoration: none;
+}
+
+.nitro-ui h1,
+.nitro-ui h2,
+.nitro-ui h3,
+.nitro-ui h4 {
+    font-family: inherit;
+}
+
+/* =========================================================
+   ADMIN (desktop reference: .view-main and friends)
+   ========================================================= */
+.nitro-admin-ui {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.nitro-ui .eyebrow {
+    color: var(--nitro-fg-muted, #8593a8);
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    margin: 0 0 7px;
+}
+
+.nitro-ui .page-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 23px;
+}
+
+.nitro-ui .page-head h1 {
+    font-size: 25px;
+    letter-spacing: -.9px;
+    margin: 0 0 6px;
+    color: var(--nitro-fg-strong, #182946);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.nitro-ui .page-head p {
+    margin: 0;
+    color: var(--nitro-fg-muted, #8190a7);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.nitro-ui .action-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nitro-ui .action-row form {
+    margin: 0;
+}
+
+/* Buttons */
+.nitro-ui .a-btn {
+    border: 1px solid var(--nitro-border, #dce6f3);
+    background: var(--nitro-surface, #fff);
+    color: var(--nitro-fg, #476184);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 720;
+    display: inline-flex;
+    gap: 7px;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.nitro-ui .a-btn:hover {
+    box-shadow: 0 3px 10px #172c5420;
+    color: var(--nitro-fg, #344b6d);
+}
+
+.nitro-ui .a-btn.primary {
+    background: var(--cta);
+    border-color: var(--cta);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(244, 122, 0, .17);
+}
+
+.nitro-ui .a-btn.primary:hover {
+    background: var(--cta-dark);
+    border-color: var(--cta-dark);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.nitro-ui .a-btn.small {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+.nitro-ui .a-btn.icon {
+    padding: 7px 8px;
+}
+
+.nitro-ui .a-btn:disabled,
+.nitro-ui .a-btn[disabled] {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.nitro-ui .a-btn:focus-visible,
+.nitro-ui .input:focus-visible,
+.nitro-ui .select:focus-visible {
+    outline: 3px solid #b2d4ff;
+    outline-offset: 1px;
+}
+
+.nitro-ui .a-btn.btn-danger {
+    background: #c62828;
+    color: #fff;
+    border-color: #c62828;
+    box-shadow: none;
+}
+
+.nitro-ui .a-btn.btn-danger:hover {
+    background: #a71919;
+}
+
+.nitro-ui .btn-course-remove {
+    color: var(--nitro-danger-fg, #ad2330);
+    border-color: var(--nitro-border, #edd1d6);
+    background: var(--nitro-surface, #fff);
+}
+
+.nitro-ui .btn-course-remove:hover {
+    background: var(--nitro-surface-alt, #fff5f6);
+    color: var(--nitro-danger-fg, #ad2330);
+}
+
+.nitro-ui .row-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Metrics */
+.nitro-ui .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.nitro-ui .metric {
+    border: 1px solid var(--line);
+    background: var(--nitro-surface, #fff);
+    padding: 19px 18px;
+    border-radius: 12px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    box-shadow: var(--shadow);
+}
+
+.nitro-ui .metric-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    color: var(--nitro-accent-fg, #2466ed);
+    background: var(--nitro-tint-info, #edf3ff);
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.nitro-ui .metric span {
+    font-size: 11px;
+    color: var(--nitro-fg-muted, #8695ae);
+    display: block;
+}
+
+.nitro-ui .metric strong {
+    font-size: 25px;
+    line-height: 1.15;
+    display: block;
+    margin-top: 4px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+/* Cards */
+.nitro-ui .a-card {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--nitro-surface, #fff);
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.nitro-ui .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 21px 15px;
+    gap: 12px;
+}
+
+.nitro-ui .card-head h3 {
+    font-size: 14px;
+    margin: 0;
+    letter-spacing: -.25px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.nitro-ui .card-head p {
+    font-size: 11px;
+    color: var(--nitro-fg-muted, #8997ac);
+    margin: 5px 0 0;
+    line-height: 1.55;
+}
+
+.nitro-ui .card-inner {
+    padding: 0 21px 21px;
+}
+
+.nitro-ui .form-body {
+    padding: 22px;
+}
+
+/* Tables */
+.nitro-ui .table-wrap {
+    overflow: auto;
+}
+
+.nitro-ui .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 12px;
+    margin: 0;
+}
+
+.nitro-ui .data-table th {
+    background: var(--nitro-surface-alt, #f9fbfe);
+    color: var(--nitro-fg-muted, #8998ac);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--nitro-border, #eef2f7);
+}
+
+.nitro-ui .data-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--nitro-border, #eef2f7);
+    color: var(--nitro-fg, #536078);
+    vertical-align: middle;
+}
+
+.nitro-ui .data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.nitro-ui .data-table td strong {
+    color: var(--nitro-fg, #35425a);
+    font-weight: 750;
+}
+
+.nitro-ui .data-table td small {
+    display: block;
+    color: var(--nitro-fg-muted, #9ba9bb);
+    margin-top: 3px;
+    white-space: normal;
+    max-width: 380px;
+}
+
+.nitro-ui .mini-progress {
+    height: 5px;
+    background: var(--nitro-tint-info, #eaf1fc);
+    width: 86px;
+    border-radius: 9px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+}
+
+.nitro-ui .mini-progress i {
+    height: 100%;
+    display: block;
+    background: #236dec;
+    border-radius: 9px;
+}
+
+.nitro-ui .report-percent {
+    font-weight: 750;
+    color: var(--nitro-fg, #445b7a);
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+/* Chips */
+.nitro-ui .chip {
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-block;
+    background: var(--nitro-tint-info, #eef4ff);
+    color: var(--nitro-accent-fg, #2470d5);
+    white-space: nowrap;
+}
+
+.nitro-ui .chip.good {
+    background: var(--nitro-tint-success, #e7f9f0);
+    color: var(--nitro-success-fg, #16a171);
+}
+
+.nitro-ui .chip.warn {
+    background: var(--nitro-tint-warning, #fff4db);
+    color: var(--nitro-warning-fg, #b88512);
+}
+
+.nitro-ui .chip.gray {
+    background: var(--nitro-surface-alt, #f2f5fa);
+    color: var(--nitro-fg-muted, #8391a8);
+}
+
+.nitro-ui .chip.bad {
+    background: var(--nitro-tint-danger, #fff0ec);
+    color: var(--nitro-warning-fg, #c87842);
+}
+
+/* Inputs */
+.nitro-ui .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 21px 16px;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.nitro-ui .input,
+.nitro-ui .select {
+    border: 1px solid var(--nitro-border, #e3e9f3);
+    border-radius: 8px;
+    background: var(--nitro-surface, #fff);
+    color: var(--nitro-fg, #40516a);
+    padding: 10px 12px;
+    min-height: 40px;
+    width: 100%;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.nitro-ui .input::placeholder {
+    color: var(--nitro-fg-muted, #aab6c5);
+}
+
+.nitro-ui .toolbar > .select {
+    width: auto;
+    min-width: 170px;
+}
+
+.nitro-ui .input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 160px;
+}
+
+.nitro-ui .input-wrap .input {
+    padding-left: 34px;
+}
+
+.nitro-ui .input-wrap .search-ico {
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    color: var(--nitro-fg-muted, #9bacbc);
+}
+
+.nitro-ui .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.nitro-ui .field label {
+    font-size: 12px;
+    color: var(--nitro-fg, #50617b);
+    font-weight: 750;
+    margin: 0;
+}
+
+.nitro-ui .field-hint {
+    color: var(--nitro-fg-muted, #9aa8b8);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.nitro-ui .fields-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.nitro-ui .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 15px;
+    color: var(--nitro-fg, #283b58);
+}
+
+/* Tabs */
+.nitro-ui .tab-line {
+    display: flex;
+    gap: 22px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 2px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+}
+
+.nitro-ui .tab-line a {
+    padding: 15px 0 13px;
+    border-bottom: 2px solid transparent;
+    color: var(--nitro-fg-muted, #8593aa);
+    font-size: 13px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.nitro-ui .tab-line a:hover {
+    color: var(--nitro-fg, #4a5a75);
+}
+
+.nitro-ui .tab-line a.active {
+    color: var(--nitro-accent-fg, var(--blue));
+    border-color: var(--blue);
+}
+
+/* Layout helpers */
+.nitro-ui .split-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 17px;
+    align-items: start;
+}
+
+.nitro-ui .aside-help {
+    padding: 21px;
+}
+
+.nitro-ui .aside-help h3 {
+    font-size: 13px;
+    margin: 0 0 12px;
+    font-weight: 800;
+}
+
+.nitro-ui .between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.nitro-ui .mt8 {
+    margin-top: 8px;
+}
+
+.nitro-ui .mt14 {
+    margin-top: 14px;
+}
+
+.nitro-ui .mt20 {
+    margin-top: 20px;
+}
+
+.nitro-ui .mt27 {
+    margin-top: 27px;
+}
+
+.nitro-ui .notice {
+    background: var(--nitro-tint-info, #eff6ff);
+    color: var(--nitro-accent-fg, #5072aa);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 13px 0;
+}
+
+.nitro-ui .empty-state {
+    text-align: center;
+    padding: 36px 17px;
+    color: var(--nitro-fg-muted, #8694a9);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.nitro-ui .empty-state strong {
+    font-size: 14px;
+    display: block;
+    color: var(--nitro-fg, #40516d);
+    margin-bottom: 6px;
+}
+
+.nitro-ui .banner-soft {
+    background: linear-gradient(120deg, var(--nitro-tint-info, #edf5ff), var(--nitro-surface-alt, #f7faff));
+    border: 1px solid var(--nitro-border, #d8e8ff);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.nitro-ui .banner-soft strong {
+    font-size: 13px;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.nitro-ui .banner-soft p {
+    font-size: 12px;
+    color: var(--nitro-fg-muted, #7390b3);
+    margin: 5px 0 0;
+}
+
+.nitro-ui .admin-note {
+    color: var(--nitro-fg-muted, #8c9bb0);
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+/* Upload */
+.nitro-ui .admin-upload-wide > .a-card {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.nitro-ui .dropzone {
+    border: 1.5px dashed #b9d2f6;
+    background: var(--nitro-surface-alt, #f7faff);
+    border-radius: 11px;
+    padding: 32px 22px;
+    text-align: center;
+    margin: 0;
+    transition: background .15s ease;
+}
+
+.nitro-ui .dropzone.is-over {
+    background: var(--nitro-tint-info, #eaf3ff);
+}
+
+.nitro-ui .dropzone .upload-icon {
+    color: var(--nitro-accent-fg, var(--blue));
+    display: block;
+    margin: 0 auto 8px;
+}
+
+.nitro-ui .dropzone strong {
+    display: block;
+    font-size: 13px;
+}
+
+.nitro-ui .dropzone p {
+    font-size: 11px;
+    color: var(--nitro-fg-muted, #93a2b9);
+    margin: 6px 0;
+}
+
+.nitro-ui .upload-controls {
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 13px;
+}
+
+.nitro-ui .preview-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    font-size: 12px;
+    color: var(--nitro-fg, #536078);
+}
+
+.nitro-ui .preview-row span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Enrolment */
+.nitro-ui .admin-enroll-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 20px;
+    align-items: start;
+}
+
+.nitro-ui .admin-enroll-form {
+    min-width: 0;
+}
+
+.nitro-ui .admin-simple-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.nitro-ui .admin-section-no {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--nitro-tint-danger, #fff0ec);
+    color: var(--nitro-danger-fg, #b52220);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.nitro-ui .admin-simple-section h3 {
+    font-size: 16px;
+    color: var(--nitro-fg-strong, #192e4c);
+    margin: 3px 0 4px;
+    font-weight: 800;
+}
+
+.nitro-ui .admin-simple-section p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--nitro-fg-muted, #77879d);
+}
+
+.nitro-ui .admin-enroll-form .select {
+    min-height: 47px;
+    font-size: 14px;
+}
+
+.nitro-ui .admin-method-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+.nitro-ui .admin-method {
+    border: 1.5px solid var(--nitro-border, #dde5f0);
+    border-radius: 12px;
+    background: var(--nitro-surface, #fff);
+    padding: 17px 16px;
+    text-align: left;
+    min-height: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--nitro-fg, #243955);
+}
+
+.nitro-ui .admin-method:hover {
+    border-color: var(--nitro-border, #a9b9d2);
+    background: var(--nitro-surface-alt, #fbfcff);
+}
+
+.nitro-ui .admin-method.active {
+    border: 2px solid #c00;
+    background: var(--nitro-surface-alt, #fffafa);
+    padding: 16.5px 15.5px;
+    box-shadow: 0 3px 15px #cc00000d;
+}
+
+.nitro-ui .admin-method-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--nitro-surface-alt, #f2f4f8);
+    color: var(--nitro-fg-muted, #5c6b83);
+}
+
+.nitro-ui .admin-method.active .admin-method-icon {
+    background: var(--nitro-tint-danger, #ffeceb);
+    color: var(--nitro-danger-fg, #c00);
+}
+
+.nitro-ui .admin-method strong {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--nitro-fg-strong, #1b2f4d);
+}
+
+.nitro-ui .admin-method small {
+    font-size: 12px;
+    color: var(--nitro-fg-muted, #75859a);
+    line-height: 1.55;
+    flex: 1;
+}
+
+.nitro-ui .admin-method-choice {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--nitro-fg-muted, #728198);
+}
+
+.nitro-ui .admin-method.active .admin-method-choice {
+    color: var(--nitro-danger-fg, #c00);
+}
+
+.nitro-ui .admin-method-detail {
+    background: var(--nitro-surface-alt, #f8fafc);
+    padding: 15px 16px;
+    border-radius: 10px;
+    margin-bottom: 17px;
+    border-left: 3px solid #c00;
+}
+
+.nitro-ui .admin-method-detail h4 {
+    font-size: 14px;
+    margin: 0 0 4px;
+    color: var(--nitro-fg, #253954);
+    font-weight: 800;
+}
+
+.nitro-ui .admin-method-detail p {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--nitro-fg-muted, #61748c);
+    margin: 0;
+}
+
+.nitro-ui .admin-enroll-filters {
+    margin: 13px 0 20px;
+}
+
+.nitro-ui .admin-selection-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 13px 0 8px;
+    gap: 10px;
+}
+
+.nitro-ui .admin-selection-heading strong {
+    display: block;
+    font-size: 14px;
+    color: var(--nitro-fg, #233955);
+}
+
+.nitro-ui .admin-selection-heading span {
+    display: block;
+    font-size: 12px;
+    color: var(--nitro-fg-muted, #8291a8);
+    margin-top: 3px;
+}
+
+.nitro-ui .admin-select-table th,
+.nitro-ui .admin-select-table td {
+    padding: 14px 10px;
+}
+
+.nitro-ui .admin-select-table input[type=checkbox] {
+    width: 19px;
+    height: 19px;
+    accent-color: #c00;
+    cursor: pointer;
+}
+
+.nitro-ui .admin-row-registered {
+    background: var(--nitro-surface-alt, #fafafa);
+}
+
+.nitro-ui .admin-enroll-hint {
+    font-size: 12px;
+    color: var(--nitro-fg-muted, #697e96);
+    line-height: 1.6;
+    margin: 14px 0 0;
+}
+
+.nitro-ui .admin-cohort-preview {
+    border: 1px solid var(--nitro-border, #ecdad8);
+    border-radius: 12px;
+    background: var(--nitro-surface-alt, #fffafa);
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.nitro-ui .admin-cohort-preview strong {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--nitro-fg, #233954);
+}
+
+.nitro-ui .admin-cohort-preview p {
+    font-size: 12px;
+    color: var(--nitro-fg-muted, #64778d);
+    line-height: 1.6;
+    margin: 5px 0 0;
+}
+
+.nitro-ui .admin-cohort-num {
+    font-size: 26px;
+    font-weight: 850;
+    color: var(--nitro-danger-fg, #c00);
+    flex: none;
+}
+
+.nitro-ui .admin-group-list {
+    border: 1px solid var(--nitro-border, #e8edf3);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 14px;
+}
+
+.nitro-ui .admin-group-list > strong {
+    font-size: 13px;
+}
+
+.nitro-ui .admin-group-names {
+    max-height: 265px;
+    overflow: auto;
+    margin-top: 8px;
+}
+
+.nitro-ui .admin-group-person {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--nitro-border, #eef0f4);
+}
+
+.nitro-ui .admin-group-person small {
+    color: var(--nitro-fg-muted, #76879d);
+}
+
+.nitro-ui .admin-final-action {
+    margin-top: 24px;
+    padding-top: 21px;
+    border-top: 1px solid var(--nitro-border, #e4e9f0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.nitro-ui .admin-final-action strong {
+    font-size: 14px;
+    color: var(--nitro-fg, #203753);
+}
+
+.nitro-ui .admin-final-action p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--nitro-fg-muted, #78899e);
+}
+
+.nitro-ui .admin-final-action .a-btn {
+    font-size: 13px;
+    min-height: 44px;
+    flex: none;
+}
+
+.nitro-ui .admin-enroll-summary {
+    padding: 22px 20px;
+    position: sticky;
+    top: 150px;
+}
+
+.nitro-ui .admin-enroll-summary > h3 {
+    font-size: 15px;
+    color: var(--nitro-fg, #203654);
+    margin: 0 0 21px;
+    font-weight: 800;
+}
+
+.nitro-ui .admin-summary-row {
+    border-bottom: 1px solid var(--nitro-border, #edf0f4);
+    padding: 0 0 15px;
+    margin-bottom: 15px;
+}
+
+.nitro-ui .admin-summary-row small {
+    display: block;
+    color: var(--nitro-fg-muted, #8593a6);
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.nitro-ui .admin-summary-row strong {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--nitro-fg, #263954);
+    font-weight: 700;
+    display: block;
+}
+
+.nitro-ui .admin-summary-total {
+    background: var(--nitro-tint-danger, #fff0ef);
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.nitro-ui .admin-summary-total span {
+    font-size: 12px;
+    color: var(--nitro-fg, #7d4543);
+}
+
+.nitro-ui .admin-summary-total strong {
+    font-size: 16px;
+    color: var(--nitro-danger-fg, #b21f1d);
+}
+
+.nitro-ui .admin-summary-foot {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--nitro-fg-muted, #79899e);
+    margin: 16px 0 0;
+}
+
+.nitro-ui .admin-course-members {
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.nitro-ui .admin-course-members .card-head h3 {
+    font-size: 16px;
+}
+
+.nitro-ui .admin-course-members .card-head p {
+    font-size: 12px;
+    max-width: 800px;
+    margin-top: 8px;
+}
+
+.nitro-ui .admin-unenroll-table td:last-child,
+.nitro-ui .admin-unenroll-table th:last-child {
+    text-align: right;
+}
+
+.nitro-ui .admin-unenroll-table form {
+    margin: 0;
+    display: inline;
+}
+
+.nitro-ui .admin-unenroll-empty {
+    text-align: center;
+    padding: 28px !important;
+    color: var(--nitro-fg-muted, #7b8ba1);
+}
+
+/* Report */
+.nitro-ui .report-unified .data-table {
+    white-space: normal;
+    min-width: 1090px;
+}
+
+.nitro-ui .report-unified .data-table th {
+    white-space: nowrap;
+    padding: 14px 12px;
+}
+
+.nitro-ui .report-unified .data-table td {
+    padding: 16px 12px;
+    line-height: 1.5;
+}
+
+.nitro-ui .report-score {
+    color: var(--nitro-fg-strong, #19324d);
+    font-size: 13px;
+}
+
+.nitro-ui .report-dash {
+    color: var(--nitro-fg-muted, #9aa7ba);
+    font-size: 18px;
+}
+
+.nitro-ui .report-modules {
+    font-weight: 750;
+    color: var(--nitro-fg-muted, #526887);
+}
+
+.nitro-ui .report-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 21px;
+    border-top: 1px solid var(--line);
+    color: var(--nitro-fg-muted, #7888a0);
+    font-size: 12px;
+}
+
+.nitro-ui .report-summary-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    color: var(--nitro-fg, #445b79);
+}
+
+/* Announcement list */
+.nitro-ui .a-activity {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--nitro-border, #edf1f6);
+}
+
+.nitro-ui .a-activity:last-child {
+    border: 0;
+}
+
+.nitro-ui .a-activity .dot {
+    background: var(--nitro-tint-info, #edf4ff);
+    color: var(--nitro-accent-fg, var(--blue));
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex: none;
+    display: grid;
+    place-items: center;
+}
+
+.nitro-ui .a-activity strong {
+    font-size: 13px;
+    display: block;
+    line-height: 1.45;
+}
+
+.nitro-ui .a-activity strong a {
+    color: var(--nitro-fg-strong, #1b2942);
+}
+
+.nitro-ui .a-activity span {
+    color: var(--nitro-fg-muted, #8a98a8);
+    font-size: 12px;
+    display: block;
+    margin-top: 5px;
+    line-height: 1.55;
+}
+
+/* =========================================================
+   LEARNER (desktop variant of the mobile design: .m-*)
+   ========================================================= */
+.nitro-ui .m-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    font-weight: 850;
+    font-size: 12px;
+    color: var(--nitro-accent-fg, var(--m-blue));
+    margin: 0 0 8px;
+}
+
+.nitro-ui .m-title {
+    font-size: 34px;
+    color: var(--nitro-fg-strong, #172746);
+    line-height: 1.3;
+    letter-spacing: -.5px;
+    font-weight: 850;
+    margin: 0 0 8px;
+}
+
+.nitro-ui .m-title--course {
+    margin-top: 13px;
+}
+
+.nitro-ui .m-intro {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--nitro-fg, #525f70);
+    margin: 0 0 19px;
+}
+
+.nitro-ui .m-label {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--nitro-fg, #273754);
+    margin: 0 0 12px;
+}
+
+.nitro-ui .m-section-head {
+    margin-bottom: 7px;
+}
+
+.nitro-ui .m-section-head .m-label {
+    font-size: 15px;
+    margin: 0;
+}
+
+.nitro-ui .m-section-title {
+    font-size: 19px;
+    margin: 25px 0 11px;
+}
+
+.nitro-ui .m-section-desc {
+    margin: 0 0 12px;
+}
+
+.nitro-ui .m-card {
+    background: var(--nitro-surface, #fff);
+    border: 1px solid var(--m-edge);
+    border-radius: 16px;
+    box-shadow: 0 4px 15px #25314a08;
+    overflow: hidden;
+}
+
+.nitro-ui .m-pad {
+    padding: 20px;
+}
+
+.nitro-ui .m-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nitro-ui .m-muted {
+    color: var(--nitro-fg-muted, #5c687a);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.nitro-ui .m-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 7px;
+    padding: 6px 9px;
+    background: var(--nitro-tint-info, #edf3ff);
+    color: var(--nitro-accent-fg, #225ac4);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.nitro-ui .m-pill.green {
+    background: var(--nitro-tint-success, #e7f8ef);
+    color: var(--nitro-success-fg, #18885e);
+}
+
+.nitro-ui .m-pill.gray {
+    background: var(--nitro-surface-alt, #f1f2f5);
+    color: var(--nitro-fg-muted, #687483);
+}
+
+.nitro-ui .m-pill.orange {
+    background: var(--nitro-tint-warning, #fff0e1);
+    color: var(--nitro-warning-fg, #ad6010);
+}
+
+.nitro-ui .m-btn {
+    width: 100%;
+    min-height: 51px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    background: var(--cta);
+    border: 1px solid var(--cta);
+    border-radius: 11px;
+    padding: 13px 15px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 820;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: background .18s ease;
+}
+
+.nitro-ui .m-btn:hover {
+    background: var(--cta-dark);
+    border-color: var(--cta-dark);
+    color: #fff;
+}
+
+.nitro-ui .m-btn.secondary {
+    background: var(--nitro-surface, #fff);
+    border-color: var(--nitro-border, #cbd3dd);
+    color: var(--nitro-fg, #354359);
+}
+
+.nitro-ui .m-btn.secondary:hover {
+    background: var(--nitro-surface-alt, #f6f8fb);
+    color: var(--nitro-fg, #354359);
+}
+
+.nitro-ui .m-btn--inline {
+    width: auto;
+    min-height: 47px;
+    padding: 9px 15px;
+    font-size: 14px;
+}
+
+.nitro-ui .m-btn:focus-visible,
+.nitro-ui .m-step:focus-visible,
+.nitro-ui .m-back:focus-visible {
+    outline: 3px solid #a3c6ff;
+    outline-offset: 2px;
+}
+
+.nitro-ui .m-track {
+    height: 9px;
+    border-radius: 20px;
+    background: var(--nitro-surface-alt, #e9edf5);
+    overflow: hidden;
+}
+
+.nitro-ui .m-track > i {
+    height: 100%;
+    background: var(--m-blue);
+    display: block;
+    border-radius: inherit;
+    transition: width .24s;
+}
+
+.nitro-ui .m-track--spaced {
+    margin: 12px 0 23px;
+}
+
+.nitro-ui .m-back {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 4px;
+    color: var(--nitro-fg, #405c85);
+    font-size: 14px;
+    font-weight: 800;
+    min-height: 44px;
+    margin: 0 0 12px;
+}
+
+/* Continue-learning hero */
+.nitro-ui .m-personal {
+    background: linear-gradient(120deg, #1c4db0, #17326d);
+    border-radius: 16px;
+    padding: 26px 28px;
+    color: #fff;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+}
+
+.nitro-ui .m-personal::after {
+    content: '';
+    width: 150px;
+    height: 150px;
+    border: 1px solid #ffffff29;
+    border-radius: 50%;
+    position: absolute;
+    right: -55px;
+    bottom: -65px;
+    box-shadow: 0 0 0 25px #ffffff09;
+}
+
+.nitro-ui .m-personal-label {
+    font-size: 11px;
+    color: #bfd4ff;
+    font-weight: 750;
+    letter-spacing: .4px;
+}
+
+.nitro-ui .m-personal h2 {
+    font-size: 25px;
+    line-height: 1.35;
+    margin: 10px 0;
+    color: #fff;
+    font-weight: 800;
+}
+
+.nitro-ui .m-personal p {
+    color: #cfdcf8;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 7px 0 17px;
+}
+
+.nitro-ui .m-personal .m-btn {
+    background: #fff;
+    color: #204ea2;
+    border-color: #fff;
+    width: auto;
+    min-height: 49px;
+    padding: 9px 16px;
+    font-size: 15px;
+    display: inline-flex;
+    position: relative;
+    z-index: 1;
+}
+
+/* Course card: horizontal on desktop */
+.nitro-ui .m-course {
+    display: grid;
+    grid-template-columns: 205px minmax(0, 1fr);
+    margin: 12px 0 17px;
+}
+
+.nitro-ui .m-course-thumb {
+    position: relative;
+    min-height: 205px;
+    height: 100%;
+    background: var(--nitro-tint-info, #eaf2ff);
+    overflow: hidden;
+}
+
+.nitro-ui .m-course-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nitro-ui .m-course-thumb .m-pill {
+    position: absolute;
+    left: 13px;
+    top: 12px;
+    z-index: 2;
+    background: rgba(255, 255, 255, .94);
+    color: #184d9c;
+    box-shadow: 0 2px 10px rgba(28, 55, 99, .1);
+    font-size: 11px;
+}
+
+.nitro-ui .m-course .m-pad {
+    padding: 21px 24px;
+}
+
+.nitro-ui .m-course h3 {
+    margin: 0 0 7px;
+    font-size: 19px;
+    line-height: 1.4;
+    color: var(--nitro-fg-strong, #202d46);
+    font-weight: 800;
+}
+
+.nitro-ui .m-course p {
+    margin: 0 0 17px;
+    font-size: 15px;
+    color: var(--nitro-fg-muted, #78869a);
+    line-height: 1.55;
+}
+
+.nitro-ui .m-progress-row {
+    margin-bottom: 9px;
+}
+
+.nitro-ui .m-progress-row b {
+    color: var(--nitro-accent-fg, #244478);
+    font-size: 13px;
+}
+
+.nitro-ui .m-course-foot {
+    margin-top: 17px;
+}
+
+/* Progress ring */
+.nitro-ui .m-progress {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 21px;
+}
+
+.nitro-ui .m-ring {
+    --p: 0;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: conic-gradient(var(--m-blue) calc(var(--p) * 1%), var(--nitro-surface-alt, #e9edf5) 0);
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.nitro-ui .m-ring div {
+    width: 57px;
+    height: 57px;
+    background: var(--nitro-surface, #fff);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    color: var(--nitro-accent-fg, #214fb0);
+    font-weight: 850;
+}
+
+.nitro-ui .m-progress-title {
+    font-size: 17px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.nitro-ui .m-info-card {
+    margin: 12px 0 16px;
+}
+
+.nitro-ui .m-info-card strong {
+    font-size: 16px;
+    display: block;
+    margin-bottom: 9px;
+}
+
+/* Steps */
+.nitro-ui .m-step {
+    width: 100%;
+    border: 1px solid var(--m-edge);
+    background: var(--nitro-surface, #fff);
+    border-radius: 12px;
+    display: flex;
+    text-align: left;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 13px;
+    min-height: 77px;
+    margin-top: 9px;
+    color: inherit;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+a.m-step:hover {
+    border-color: #a6c2fc;
+    background: var(--nitro-surface-alt, #f9fbff);
+}
+
+.nitro-ui .m-step.active {
+    background: var(--nitro-surface-alt, #fff5f5);
+    border-color: #db939a;
+}
+
+.nitro-ui .m-step-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--nitro-surface-alt, #eef3fb);
+    color: var(--nitro-accent-fg, #5176ad);
+    flex: none;
+}
+
+.nitro-ui .m-step.done .m-step-icon {
+    background: var(--nitro-tint-success, #e8f7ed);
+    color: var(--nitro-success-fg, #128b5a);
+}
+
+.nitro-ui .m-step-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.nitro-ui .m-step-main strong {
+    display: block;
+    font-size: 16px;
+    line-height: 1.35;
+    color: var(--nitro-fg, #27324b);
+    margin-bottom: 4px;
+}
+
+.nitro-ui .m-step-main small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--nitro-fg-muted, #667383);
+}
+
+.nitro-ui .m-step-status {
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--nitro-fg-muted, #8b96a8);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.nitro-ui .m-step.active .m-step-status {
+    color: var(--nitro-danger-fg, #b51425);
+}
+
+.nitro-ui .m-step.done .m-step-status {
+    color: var(--nitro-success-fg, #128b5a);
+}
+
+.nitro-ui .m-step.locked {
+    background: var(--nitro-surface-alt, #f3f4f6);
+    border-color: var(--nitro-border, #e6e7ec);
+    cursor: not-allowed;
+}
+
+.nitro-ui .m-step.locked .m-step-main strong {
+    color: var(--nitro-fg-muted, #707780);
+}
+
+.nitro-ui .m-step.locked .m-step-icon {
+    background: var(--nitro-surface-alt, #e6e7eb);
+    color: var(--nitro-fg-muted, #808791);
+}
+
+/* Empty */
+.nitro-ui .m-none {
+    padding: 35px 18px;
+    background: var(--nitro-surface, #fff);
+    border: 1px solid var(--m-edge);
+    border-radius: 16px;
+    text-align: center;
+    color: var(--nitro-fg-muted, #7c8899);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Catalog */
+.nitro-ui .m-catalog {
+    margin: 11px 0;
+}
+
+.nitro-ui .m-catalog h3 {
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 12px 0 7px;
+    font-weight: 800;
+    color: var(--nitro-fg-strong, #202d46);
+}
+
+.nitro-ui .m-catalog-foot {
+    margin-top: 15px;
+}
+
+.nitro-ui .ai-catalog-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 12px;
+}
+
+.nitro-ui .ai-catalog-image {
+    display: block;
+    flex: none;
+    width: 90px;
+    height: 75px;
+    object-fit: cover;
+    border: 1px solid var(--nitro-border, #e2eaf6);
+    border-radius: 11px;
+    background: var(--nitro-surface-alt, #f1f5ff);
+}
+
+/* Grades */
+.nitro-ui .m-grade-card {
+    margin: 13px 0;
+}
+
+.nitro-ui .m-grade-course {
+    font-size: 18px;
+    line-height: 1.4;
+    margin: 12px 0 15px;
+    font-weight: 800;
+    color: var(--nitro-fg-strong, #253146);
+}
+
+.nitro-ui .m-grade-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 3px 0 16px;
+}
+
+.nitro-ui .m-grade-metrics > div {
+    background: var(--nitro-surface-alt, #f6f7f9);
+    border: 1px solid var(--nitro-border, #e9ebef);
+    border-radius: 12px;
+    padding: 14px 11px;
+}
+
+.nitro-ui .m-grade-metrics span {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--nitro-fg-muted, #646e7d);
+    margin-bottom: 8px;
+}
+
+.nitro-ui .m-grade-metrics strong {
+    display: block;
+    font-size: 21px;
+    font-weight: 850;
+    color: var(--nitro-fg-strong, #242e42);
+}
+
+.nitro-ui .m-grade-foot {
+    border-bottom: 1px solid var(--nitro-border, #eceef2);
+    padding-bottom: 13px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    color: var(--nitro-fg-muted, #626e80);
+}
+
+.nitro-ui .m-grade-foot b {
+    color: var(--nitro-fg-strong, #26334a);
+    font-size: 14px;
+}
+
+.nitro-ui .m-score-card {
+    text-align: center;
+}
+
+.nitro-ui .m-score-attempt {
+    font-size: 13px;
+    color: var(--nitro-fg-muted, #7a889e);
+    margin-bottom: 10px;
+}
+
+.nitro-ui .m-score {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.nitro-ui .m-score.pass,
+.nitro-ui .text-pass {
+    color: var(--nitro-success-fg, #1c8f57);
+}
+
+.nitro-ui .m-score.fail,
+.nitro-ui .text-fail {
+    color: var(--nitro-danger-fg, #c43a31);
+}
+
+.nitro-ui .m-score-of {
+    font-size: 14px;
+    color: var(--nitro-fg-muted, #6d7b90);
+    margin-top: 8px;
+}
+
+.nitro-ui .m-score-pill {
+    margin: 14px 0;
+}
+
+.nitro-ui .m-summary-card {
+    margin-top: 12px;
+}
+
+.nitro-ui .m-summary-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.nitro-ui .m-summary-card .m-row {
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--nitro-border, #f0f2f5);
+}
+
+.nitro-ui .m-summary-card .m-row:last-child {
+    border: 0;
+}
+
+.nitro-ui .m-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* Certificates */
+.nitro-ui .m-cert-item {
+    margin-bottom: 12px;
+}
+
+.nitro-ui .m-cert-icon {
+    color: var(--nitro-accent-fg, #1b60bf);
+    margin-bottom: 12px;
+}
+
+.nitro-ui .m-cert-item h3 {
+    margin: 0 0 9px;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 800;
+}
+
+.nitro-ui .m-cert-item .m-btn {
+    margin-top: 16px;
+}
+
+.nitro-ui .m-result-card {
+    text-align: center;
+}
+
+.nitro-ui .m-result-icon {
+    color: var(--nitro-success-fg, #239963);
+}
+
+.nitro-ui .m-result-card h2 {
+    font-size: 32px;
+    color: var(--nitro-accent-fg, #1a5dbc);
+    margin: 7px 0;
+    font-weight: 850;
+}
+
+.nitro-ui .m-cert {
+    border: 5px double #d65e65;
+    background: var(--nitro-surface-alt, #fffdfd);
+    padding: 34px 24px;
+    text-align: center;
+    margin: 15px 0 0;
+}
+
+.nitro-ui .m-cert-brand {
+    color: var(--nitro-danger-fg, #c52b36);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.nitro-ui .m-cert small {
+    display: block;
+    font-size: 11px;
+    color: var(--nitro-fg-muted, #9a7880);
+}
+
+.nitro-ui .m-cert h2 {
+    font-size: 30px;
+    letter-spacing: 1px;
+    font-family: Georgia, serif;
+    color: var(--nitro-warning-fg, #b89562);
+    margin: 13px 0;
+}
+
+.nitro-ui .m-cert .name {
+    font-size: 26px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--nitro-fg-muted, #97635c);
+    margin: 16px 0;
+}
+
+.nitro-ui .m-cert h3 {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: var(--nitro-fg, #6f5b56);
+    line-height: 1.5;
+}
+
+.nitro-ui .m-cert hr {
+    border: 0;
+    border-top: 1px solid var(--nitro-border, #ebdad8);
+    margin: 24px 10px;
+}
+
+.nitro-ui .m-cert-date {
+    margin-top: 8px;
+}
+
+.nitro-ui .m-print {
+    margin-top: 18px;
+}
+
+/* =========================================================
+   Toast + modal (shared)
+   ========================================================= */
+.nitro-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1a2b4b;
+    color: #fff;
+    box-shadow: 0 14px 44px #13294c48;
+    padding: 15px 18px;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    border-radius: 12px;
+    font-size: 13px;
+    z-index: 2000;
+    max-width: 440px;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.nitro-toast.good {
+    border-left: 4px solid #3bcb97;
+}
+
+.nitro-toast.bad {
+    border-left: 4px solid #ff7e76;
+}
+
+.nitro-toast.is-hiding {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+.a-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #101c34a8;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    backdrop-filter: blur(3px);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.a-modal {
+    background: var(--nitro-surface, #fff);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 25px 80px #08152a55;
+    color: var(--nitro-fg-strong, #1b2942);
+}
+
+.a-modal .modal-head {
+    padding: 21px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--nitro-border, #edf1f7);
+}
+
+.a-modal .modal-head h2 {
+    font-size: 17px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.a-modal .modal-close {
+    background: var(--nitro-surface-alt, #eff3f9);
+    border: 0;
+    color: var(--nitro-fg-muted, #5c6b82);
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.a-modal .modal-body {
+    padding: 22px 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--nitro-fg, #4c5969);
+}
+
+.a-modal .modal-body p {
+    margin: 0;
+}
+
+.a-modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--nitro-border, #e8edf6);
+}
+
+.a-modal .a-btn {
+    border: 1px solid var(--nitro-border, #dce6f3);
+    background: var(--nitro-surface, #fff);
+    color: var(--nitro-fg, #476184);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 720;
+    cursor: pointer;
+}
+
+.a-modal .a-btn.btn-danger {
+    background: #c62828;
+    border-color: #c62828;
+    color: #fff;
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1150px) {
+    .nitro-ui .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nitro-ui .split-content,
+    .nitro-ui .admin-enroll-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nitro-ui .admin-enroll-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 800px) {
+    .nitro-ui .page-head {
+        flex-direction: column;
+    }
+
+    .nitro-ui .fields-two,
+    .nitro-ui .admin-method-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nitro-ui .admin-final-action {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nitro-ui .m-course {
+        grid-template-columns: 1fr;
+    }
+
+    .nitro-ui .m-course-thumb {
+        min-height: 158px;
+        height: 158px;
+    }
+
+    .nitro-ui .m-title {
+        font-size: 27px;
+    }
+
+    .nitro-ui .m-intro {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 520px) {
+    .nitro-ui .metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nitro-toast {
+        left: 15px;
+        right: 15px;
+        bottom: 96px;
+    }
+}
+
+@media print {
+    body.nitro-page .nitro-topbar,
+    .nitro-ui .d-print-none,
+    .nitro-toast {
+        display: none !important;
+    }
+
+    .nitro-ui .m-cert {
+        width: 90%;
+        max-width: 710px;
+        margin: 40px auto;
+        break-inside: avoid;
+    }
+}

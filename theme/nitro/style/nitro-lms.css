@@ -1,0 +1,1668 @@
+/**
+ * Nitro LMS skin for Moodle Boost (standalone).
+ */
+
+/**
+ * Nitro LMS skin for Moodle Boost.
+ * 1:1 port of the visual design in "Preview Desktop.html" (desktop view):
+ *  - white brand header (.m-head)        -> .nitro-head
+ *  - horizontal pill navigation (.m-bottom on desktop) -> .nitro-nav
+ *  - content canvas #f5f7fb, side padding clamp(24px,3.6vw,68px)
+ *  - no left sidebar, no course-index drawer (forced off in lib.php)
+ * Only appearance is changed; Moodle functionality is untouched.
+ */
+
+/* =========================================================
+   0. TOKENS
+   ========================================================= */
+:root {
+    --nitro-blue: #1765ed;
+    --nitro-blue-dark: #122d65;
+    --nitro-navy: #101e42;
+    --nitro-cta: #f47a00;
+    --nitro-cta-dark: #db6700;
+    --nitro-text: #242c3b;
+    --nitro-title: #172746;
+    --nitro-quiet: #69768c;
+    --nitro-muted: #788398;
+    --nitro-edge: #e7eaf1;
+    --nitro-line: #e8edf6;
+    --nitro-canvas: #f5f7fb;
+    --nitro-card-shadow: 0 4px 15px #25314a08;
+    --nitro-gutter: clamp(24px, 3.6vw, 68px);
+    --nitro-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/*
+ * Dark mode palette. Rules written as var(--nitro-<role>, <light colour>) use their
+ * light colour as-is until these roles are defined, so light mode is untouched:
+ *   surface / surface-alt / track  - card, inset and progress-track fills
+ *   border                         - hairlines and dividers
+ *   fg-strong / fg / fg-muted      - titles, body text, secondary text
+ *   accent-fg                      - blue text and links
+ *   tint-<tone>, <tone>-fg         - soft status badges (info/success/warning/danger)
+ * Moodle Boost 5.x sets data-bs-theme="dark" on <html> when the user picks Dark (or Auto
+ * on a dark system).
+ */
+html[data-bs-theme="dark"] {
+    --nitro-text: #c9d2e3;
+    --nitro-title: #eef2fa;
+    --nitro-quiet: #95a1b8;
+    --nitro-muted: #8c98ae;
+    --nitro-edge: #2a3550;
+    --nitro-line: #263049;
+    --nitro-canvas: #0d1322;
+    --nitro-card-shadow: 0 4px 15px #00000040;
+
+    --nitro-surface: #151d2f;
+    --nitro-surface-alt: #1a2338;
+    --nitro-track: #2a3550;
+    --nitro-border: #2a3550;
+    --nitro-fg-strong: #eef2fa;
+    --nitro-fg: #c9d2e3;
+    --nitro-fg-muted: #8c98ae;
+    --nitro-accent-fg: #82b1ff;
+    --nitro-tint-info: #1d3563;
+    --nitro-tint-success: #143a2c;
+    --nitro-tint-warning: #3d2c12;
+    --nitro-tint-danger: #42181d;
+    --nitro-success-fg: #5fd3a0;
+    --nitro-warning-fg: #ffb860;
+    --nitro-danger-fg: #ff8f8f;
+    color-scheme: dark;
+}
+
+/* Same weight as the plain `a` rule below, so button-like links keep their own colour. */
+:where(html[data-bs-theme="dark"]) a {
+    color: var(--nitro-accent-fg);
+}
+
+html,
+body {
+    font-family: var(--nitro-font) !important;
+}
+
+body {
+    background: var(--nitro-canvas) !important;
+    color: var(--nitro-text) !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+a {
+    color: var(--nitro-accent-fg, var(--nitro-blue));
+}
+
+/* =========================================================
+   1. NO SIDEBAR / NO DRAWERS
+   ========================================================= */
+#nav-drawer,
+.drawer-course-index,
+.drawer-left-toggle,
+.btn-drawer--left,
+[data-region="drawer-toggle"] {
+    display: none !important;
+}
+
+body.drawer-open-left,
+body.drawer-courseindex--open,
+body.drawer-open-index--open,
+body.drawer-open-left #page {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* =========================================================
+   2. TOP BAR  (.m-head + .m-bottom, desktop variant)
+   ========================================================= */
+.nitro-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    width: 100%;
+    background: var(--nitro-surface, #fff);
+    font-family: var(--nitro-font);
+}
+
+.nitro-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 19px var(--nitro-gutter);
+    background: var(--nitro-surface, #fff);
+    border-bottom: 1px solid var(--nitro-border, #e8edf5);
+}
+
+.nitro-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none !important;
+    min-width: 0;
+}
+
+.nitro-brandmark {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: block;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.nitro-brandname {
+    font-size: 18px;
+    font-weight: 850;
+    line-height: 1.18;
+    letter-spacing: -.2px;
+    color: var(--nitro-fg-strong, #182748);
+}
+
+.nitro-brandname small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--nitro-fg-muted, #8a92a1);
+    letter-spacing: 0;
+}
+
+.nitro-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Three-dot menu: desktop keeps its items inline, phones fold them away. */
+.nitro-head-more {
+    display: contents;
+}
+
+.nitro-iconbtn.nitro-more-toggle,
+.nitro-iconbtn.nitro-more-logout,
+.nitro-more-label {
+    display: none !important;
+}
+
+.nitro-head-actions .editmode-switch-form {
+    position: static !important;
+    inset: auto !important;
+    height: 39px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center;
+    border: 1px solid var(--nitro-border, #e9ebf1) !important;
+    border-radius: 12px !important;
+    background: var(--nitro-surface, #fff) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--nitro-fg, #45526e) !important;
+}
+
+.nitro-head-actions .editmode-switch-form::before {
+    display: none !important;
+}
+
+.nitro-head-actions .editmode-switch-form label,
+.nitro-head-actions .editmode-switch-form .form-check-label {
+    color: var(--nitro-fg, #45526e) !important;
+    font-size: 13px !important;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.nitro-head-actions .editmode-switch-form .form-check-input:checked {
+    background-color: var(--nitro-blue) !important;
+    border-color: var(--nitro-blue) !important;
+}
+
+.nitro-head-actions .editmode-switch-form .form-check,
+.nitro-head-actions .editmode-switch-form .custom-control {
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-head-plugins,
+.nitro-head-plugins .popover-region,
+.nitro-head-lang {
+    display: flex;
+    align-items: center;
+}
+
+.nitro-head-plugins {
+    gap: 8px;
+}
+
+.nitro-head-plugins .nav-link,
+.nitro-head-plugins .popover-region-toggle,
+.nitro-head-lang .dropdown-toggle,
+.nitro-head-lang .btn,
+.nitro-iconbtn {
+    min-width: 39px;
+    min-height: 39px;
+    display: grid !important;
+    place-items: center;
+    padding: 0 !important;
+    border: 1px solid var(--nitro-border, #e9ebf1) !important;
+    border-radius: 12px !important;
+    background: var(--nitro-surface, #fff) !important;
+    color: var(--nitro-fg, #45526e) !important;
+    text-decoration: none !important;
+}
+
+.nitro-head-lang .dropdown-toggle,
+.nitro-head-lang .btn {
+    padding: 0 12px !important;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nitro-iconbtn:hover,
+.nitro-head-plugins .nav-link:hover,
+.nitro-head-plugins .popover-region-toggle:hover {
+    background: var(--nitro-surface-alt, #f3f6fb) !important;
+}
+
+/* Light/dark switch: shows the mode it switches to. */
+.nitro-theme-toggle {
+    cursor: pointer;
+}
+
+.nitro-theme-toggle > span {
+    display: grid;
+    place-items: center;
+}
+
+.nitro-theme-toggle .nitro-theme-toggle__to-light,
+html[data-bs-theme="dark"] .nitro-theme-toggle .nitro-theme-toggle__to-dark {
+    display: none;
+}
+
+html[data-bs-theme="dark"] .nitro-theme-toggle .nitro-theme-toggle__to-light {
+    display: grid;
+}
+
+.nitro-iconbtn:focus-visible,
+.nitro-nav-link:focus-visible {
+    outline: 3px solid #a3c6ff;
+    outline-offset: 2px;
+}
+
+/* User menu shown as the 38px profile circle */
+.nitro-profile .usermenu .dropdown-toggle {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.nitro-profile .usermenu .dropdown-toggle::after,
+.nitro-profile .usermenu .dropdown-toggle .usertext,
+.nitro-profile .usermenu .dropdown-toggle svg {
+    display: none !important;
+}
+
+.nitro-profile .usermenu .userpicture,
+.nitro-profile .usermenu .avatar img,
+.nitro-profile .usermenu .avatar .userinitials,
+.nitro-profile .usermenu .userinitials {
+    width: 38px !important;
+    height: 38px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: var(--nitro-tint-info, #edf3ff) !important;
+    color: var(--nitro-accent-fg, #1e5ad0) !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    display: grid !important;
+    place-items: center;
+    object-fit: cover;
+}
+
+.nitro-profile .dropdown-menu {
+    border: 1px solid var(--nitro-edge) !important;
+    border-radius: 14px !important;
+    background: var(--nitro-surface, #fff) !important;
+    color: var(--nitro-fg, #394863) !important;
+    box-shadow: 0 18px 45px #1a274026 !important;
+    padding: 8px !important;
+}
+
+.nitro-profile .dropdown-user {
+    color: var(--nitro-fg-strong, #172746) !important;
+}
+
+.nitro-profile .dropdown-user-mail,
+.nitro-profile .dropdown-user-nick {
+    color: var(--nitro-fg-muted, #69768c) !important;
+}
+
+.nitro-profile .dropdown-divider {
+    border-color: var(--nitro-border, #e8edf6) !important;
+    opacity: 1;
+}
+
+.nitro-profile .dropdown-item {
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    background: transparent;
+    color: var(--nitro-fg, #394863) !important;
+}
+
+.nitro-profile .dropdown-item:hover,
+.nitro-profile .dropdown-item:focus {
+    background: var(--nitro-tint-info, #edf3ff) !important;
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+}
+
+.nitro-profile .dropdown-item.dropdown-item--logout {
+    background: var(--nitro-tint-danger, #fff0ef) !important;
+    color: var(--nitro-danger-fg, #c52b36) !important;
+}
+
+/* Horizontal navigation row */
+.nitro-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px var(--nitro-gutter);
+    background: var(--nitro-surface, #fff);
+    border-bottom: 1px solid var(--nitro-border, #e7ebf2);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.nitro-nav-link {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    min-height: 45px;
+    padding: 10px 17px;
+    border-radius: 11px;
+    color: var(--nitro-fg-muted, #929bae) !important;
+    font-size: 14px;
+    font-weight: 760;
+    white-space: nowrap;
+    text-decoration: none !important;
+    transition: background .15s ease, color .15s ease;
+}
+
+.nitro-nav-link svg {
+    width: 19px;
+    height: 19px;
+    flex: none;
+}
+
+.nitro-nav-link:hover {
+    background: var(--nitro-surface-alt, #f3f6fb);
+    color: var(--nitro-fg-muted, #5d6b84) !important;
+}
+
+.nitro-nav-link.active {
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+    background: var(--nitro-tint-info, #edf3ff);
+}
+
+/* =========================================================
+   3. PAGE CANVAS
+   ========================================================= */
+#page-wrapper {
+    background: var(--nitro-canvas) !important;
+}
+
+#page,
+#page.drawers,
+#page-wrapper #page {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: var(--nitro-canvas) !important;
+}
+
+#topofscroll,
+#page .main-inner,
+#page.drawers .main-inner,
+#page.drawers.show-drawer-right .main-inner {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 34px var(--nitro-gutter) 90px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+#page-content,
+.wrapper-page,
+#region-main-box,
+#region-main,
+.region-main-content,
+.wrapper-course {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: none !important;
+}
+
+#region-main {
+    padding-top: 0 !important;
+}
+
+#region-main .wrapper-course {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* Breadcrumb (quiet, like .breadcrumbs in the reference) */
+
+/* =========================================================
+   4. TYPOGRAPHY  (.m-eyebrow / .m-title / .m-intro)
+   ========================================================= */
+#page-header,
+.page-context-header {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 0 22px !important;
+    box-shadow: none !important;
+}
+
+#page-header h1,
+#page-header .h1,
+.page-header-headings h1,
+.page-context-header h1,
+#region-main h1:first-child:not(.nitro-ui *):not(.nitro-login *),
+#region-main > h2:first-child {
+    font-size: 34px !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.5px !important;
+    font-weight: 850 !important;
+    color: var(--nitro-title) !important;
+    margin: 0 0 8px !important;
+}
+
+#page-header .page-sub-title {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--nitro-fg, #525f70);
+    margin: 0 0 8px;
+}
+
+:where(#region-main) h2,
+:where(#region-main) .h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+    color: var(--nitro-title);
+}
+
+:where(#region-main) h3,
+:where(#region-main) .h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--nitro-fg-strong, #202d46);
+}
+
+.nitro-eyebrow {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--nitro-accent-fg, var(--nitro-blue));
+}
+
+.text-muted,
+.dimmed_text {
+    color: var(--nitro-muted) !important;
+}
+
+/* Welcome message on dashboard */
+.welcome-message,
+#page-header .welcome {
+    font-size: 17px !important;
+    color: var(--nitro-fg, #525f70) !important;
+}
+
+/* =========================================================
+   5. CARDS & BLOCKS (.m-card)
+   ========================================================= */
+.card,
+.block,
+.dashboard-card,
+#page-header .card {
+    background: var(--nitro-surface, #fff) !important;
+    border: 1px solid var(--nitro-edge) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--nitro-card-shadow) !important;
+}
+
+.dashboard-card {
+    overflow: hidden;
+}
+
+.card-body,
+.block .card-body {
+    padding: 20px !important;
+}
+
+.card-header,
+.block .card-title,
+.block .block-title,
+.block h5.card-title {
+    background: var(--nitro-surface, #fff) !important;
+    border-bottom: 0 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--nitro-fg, #273754) !important;
+    letter-spacing: -.25px;
+}
+
+.card-footer {
+    background: var(--nitro-surface, #fff) !important;
+    border-top: 1px solid var(--nitro-border, #ecedf1) !important;
+}
+
+/* =========================================================
+   6. BUTTONS (.m-btn orange CTA / .m-btn.secondary)
+   ========================================================= */
+.btn {
+    border-radius: 11px !important;
+    font-weight: 760;
+    font-size: 14px;
+    padding: 10px 16px;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.btn-primary,
+.btn-primary:not(:disabled):not(.disabled),
+.nitro-btn,
+input[type="submit"].btn-primary,
+#loginbtn {
+    background: var(--nitro-cta) !important;
+    border: 1px solid var(--nitro-cta) !important;
+    color: #fff !important;
+    box-shadow: 0 5px 14px rgba(244, 122, 0, .17) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.nitro-btn:hover,
+#loginbtn:hover {
+    background: var(--nitro-cta-dark) !important;
+    border-color: var(--nitro-cta-dark) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 15px rgba(244, 122, 0, .21) !important;
+    transform: translateY(-1px);
+}
+
+.btn-primary:focus-visible,
+.nitro-btn:focus-visible {
+    outline: 3px solid #ffbe79 !important;
+    outline-offset: 2px;
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-light,
+.btn-default,
+.nitro-btn-outline {
+    background: var(--nitro-surface, #fff) !important;
+    border: 1px solid var(--nitro-border, #dbe1e9) !important;
+    color: var(--nitro-fg, #394863) !important;
+    box-shadow: none !important;
+}
+
+.btn-secondary:hover,
+.btn-outline-secondary:hover,
+.btn-light:hover,
+.nitro-btn-outline:hover {
+    background: var(--nitro-surface-alt, #f6f8fb) !important;
+    box-shadow: 0 3px 10px #172c5420 !important;
+}
+
+.btn-outline-primary {
+    background: var(--nitro-tint-info, #edf3ff) !important;
+    border-color: var(--nitro-border, #edf3ff) !important;
+    color: var(--nitro-accent-fg, #235bc5) !important;
+}
+
+.btn-link {
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+}
+
+.nitro-btn,
+.nitro-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 51px;
+    padding: 12px 18px;
+    border-radius: 11px;
+    font-size: 16px;
+    font-weight: 820;
+    line-height: 1.3;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.nitro-btn--sm {
+    min-height: 40px;
+    padding: 8px 13px;
+    font-size: 13px;
+}
+
+.nitro-btn--block {
+    width: 100%;
+}
+
+/* =========================================================
+   7. FORMS
+   ========================================================= */
+.form-control,
+.custom-select,
+.form-select,
+select.form-control,
+textarea.form-control {
+    border: 1px solid var(--nitro-border, #dce3ee) !important;
+    border-radius: 11px !important;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--nitro-fg, #28354f);
+    background-color: var(--nitro-surface, #fff);
+}
+
+.form-control:focus,
+.custom-select:focus,
+.form-select:focus,
+textarea.form-control:focus {
+    border-color: #91bcff !important;
+    box-shadow: 0 0 0 2px #91bcff55 !important;
+    outline: 0;
+}
+
+.form-control::placeholder {
+    color: var(--nitro-fg-muted, #aab6c5);
+}
+
+/* Search fields that draw their magnifier as a background image keep room for it. */
+
+.col-form-label,
+.form-label {
+    color: var(--nitro-fg, #36465e);
+    font-weight: 700;
+}
+
+.form-check-input:checked,
+.custom-control-input:checked ~ .custom-control-label::before {
+    background-color: var(--nitro-blue) !important;
+    border-color: var(--nitro-blue) !important;
+}
+
+/* =========================================================
+   8. TABLES (.data-table)
+   ========================================================= */
+.generaltable,
+.table,
+.flexible {
+    background: var(--nitro-surface, #fff);
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.generaltable thead th,
+.table thead th,
+.flexible thead th,
+.generaltable th.header {
+    background: var(--nitro-surface-alt, #f9fbfe) !important;
+    color: var(--nitro-fg-muted, #8998ac) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 14px 12px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--nitro-border, #eef2f7) !important;
+    white-space: nowrap;
+}
+
+.generaltable td,
+.table td,
+.flexible td {
+    padding: 16px 12px !important;
+    color: var(--nitro-fg, #536078);
+    border: 0 !important;
+    border-bottom: 1px solid var(--nitro-border, #eef2f7) !important;
+    vertical-align: middle;
+}
+
+.generaltable tbody tr:last-child td,
+.table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+.generaltable tbody tr:hover td,
+.table-hover tbody tr:hover td {
+    background: var(--nitro-surface-alt, #fbfcfe);
+}
+
+/* =========================================================
+   9. TABS / SECONDARY NAV (.tab-line)
+   ========================================================= */
+.secondary-navigation {
+    margin: 0 0 22px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+.secondary-navigation .moremenu {
+    height: 56px !important;
+}
+
+.secondary-navigation .navigation .nav-tabs,
+.nav-tabs {
+    border-bottom: 1px solid var(--nitro-line) !important;
+    gap: 22px;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.secondary-navigation .nav-tabs .nav-link,
+.nav-tabs .nav-link {
+    padding: 15px 0 13px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--nitro-fg-muted, #8593aa) !important;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.secondary-navigation .nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:hover {
+    color: var(--nitro-fg, #4a5a75) !important;
+}
+
+.secondary-navigation .nav-tabs .nav-link.active,
+.nav-tabs .nav-link.active {
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+    border-bottom-color: var(--nitro-blue) !important;
+}
+
+/* =========================================================
+   10. PROGRESS, BADGES, ALERTS
+   ========================================================= */
+.progress {
+    height: 8px !important;
+    border-radius: 20px !important;
+    background: var(--nitro-surface-alt, #e9edf5) !important;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--nitro-blue) !important;
+    border-radius: inherit;
+}
+
+.badge {
+    border-radius: 7px !important;
+    padding: 6px 9px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+.badge-primary,
+.bg-primary.badge,
+.badge-info {
+    background: var(--nitro-tint-info, #edf3ff) !important;
+    color: var(--nitro-accent-fg, #225ac4) !important;
+}
+
+.badge-success,
+.bg-success.badge {
+    background: var(--nitro-tint-success, #e7f8ef) !important;
+    color: var(--nitro-success-fg, #18885e) !important;
+}
+
+.badge-warning,
+.bg-warning.badge {
+    background: var(--nitro-tint-warning, #fff0e1) !important;
+    color: var(--nitro-warning-fg, #ad6010) !important;
+}
+
+.badge-secondary,
+.badge-light,
+.bg-secondary.badge {
+    background: var(--nitro-surface-alt, #f1f2f5) !important;
+    color: var(--nitro-fg-muted, #687483) !important;
+}
+
+.alert {
+    border-radius: 12px !important;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.alert-info,
+.nitro-notice {
+    background: var(--nitro-surface-alt, #f5f9ff) !important;
+    border: 1px solid var(--nitro-border, #dce8fb) !important;
+    color: var(--nitro-accent-fg, #3e5d8e) !important;
+}
+
+.nitro-notice {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.nitro-notice--warn {
+    background: var(--nitro-tint-warning, #fff4db) !important;
+    border-color: #f6e2b2 !important;
+    color: var(--nitro-warning-fg, #8a6411) !important;
+}
+
+/* =========================================================
+   11. COURSE CARDS (dashboard / my courses)  -> .m-course
+   ========================================================= */
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.dashboard-card-img,
+.card-img-top {
+    height: 144px !important;
+    border-radius: 0 !important;
+    background-color: var(--nitro-tint-info, #eaf2ff) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    object-fit: cover;
+}
+
+.dashboard-card .card-body {
+    padding: 21px 24px !important;
+}
+
+.dashboard-card .coursename,
+.dashboard-card .multiline {
+    font-size: 19px !important;
+    line-height: 1.4 !important;
+    font-weight: 800 !important;
+    color: var(--nitro-fg-strong, #202d46) !important;
+    text-decoration: none !important;
+}
+
+.dashboard-card .text-muted {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--nitro-fg-muted, #78869a) !important;
+}
+
+.dashboard-card .progress {
+    height: 8px !important;
+}
+
+/* =========================================================
+   12. COURSE / ACTIVITY PAGES  (.m-step list feel)
+   ========================================================= */
+.course-content .section,
+.course-section {
+    background: var(--nitro-surface, #fff);
+    border: 1px solid var(--nitro-edge) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--nitro-card-shadow);
+    padding: 20px !important;
+    margin-bottom: 16px !important;
+}
+
+.course-section .sectionname,
+.course-content .sectionname {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    color: var(--nitro-title) !important;
+}
+
+.activity-item,
+.course-content .activity .activity-item {
+    background: var(--nitro-surface, #fff);
+    border: 1px solid var(--nitro-edge) !important;
+    border-radius: 12px !important;
+    min-height: 65px;
+    padding: 13px 12px !important;
+    margin-top: 9px;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.activity-item:hover {
+    background: var(--nitro-surface-alt, #f5f8ff);
+    border-color: #a6c2fc !important;
+}
+
+.activity-item .activityiconcontainer,
+.activityiconcontainer {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: #006cbe !important;
+}
+
+/* Activity icons: white glyph on the brand blue of the Nitro logo. */
+.activityiconcontainer .activityicon,
+.activityiconcontainer img {
+    filter: brightness(0) invert(1) !important;
+}
+
+@media (min-width: 992px) {
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) #page-wrapper {
+        position: relative;
+    }
+
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer.drawer-right {
+        position: absolute !important;
+        inset: 180px var(--nitro-gutter) auto auto !important;
+        transform: none !important;
+        visibility: visible !important;
+        width: 280px !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        z-index: 1 !important;
+    }
+
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer.drawer-right .drawerheader,
+body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer-right-toggle,
+body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer-toggler {
+        display: none !important;
+    }
+
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) #page.drawers {
+        margin-right: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) #topofscroll > #page-content {
+        padding-right: calc(280px + 24px) !important;
+    }
+}
+
+body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) #mod_quiz_navblock .qn_buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 8px;
+}
+
+.activity-item .activityname a,
+.activityname .instancename {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--nitro-fg, #27324b) !important;
+}
+
+.completion-info .btn,
+[data-region="completion-info"] .btn {
+    border-radius: 8px !important;
+    font-size: 12px;
+}
+
+.activity-header,
+.activity-information {
+    background: var(--nitro-surface, #fff);
+    border: 1px solid var(--nitro-edge);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+
+/* =========================================================
+   13. FOOTER
+   ========================================================= */
+footer#page-footer {
+    margin: 0 !important;
+    padding: 18px var(--nitro-gutter) !important;
+    background: var(--nitro-surface, #fff) !important;
+    border-top: 1px solid var(--nitro-border, #eceef2) !important;
+    border-radius: 0 !important;
+    color: var(--nitro-fg-muted, #8696ac) !important;
+    font-size: 12px;
+}
+
+/* The page wrapper adds a side gutter already; the footer spans full width. */
+
+body:has(.nitro-topbar) #page-wrapper {
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body:has(.nitro-topbar) #page-wrapper > #page {
+    flex: 1 0 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body:has(.nitro-topbar) #page > #topofscroll {
+    flex: 1 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body:has(.nitro-topbar) #topofscroll > #page-content {
+    flex: 1 0 auto !important;
+}
+
+/* =========================================================
+   14. LOGIN  (.login-bg / .login-layout split screen)
+   ========================================================= */
+body#page-login-index,
+body#page-login-signup,
+body#page-login-forgot_password {
+    display: block !important;
+    background: var(--nitro-surface, #fff) !important;
+}
+
+#page-login,
+#page-login #page-content,
+#page-login #region-main-box,
+#page-login #region-main,
+.login-wrapper,
+.login-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0;
+    background: var(--nitro-surface, #fff) !important;
+    display: block !important;
+}
+
+#page-login .main-content {
+    margin: 0 !important;
+}
+
+.nitro-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+    background: var(--nitro-surface, #fff);
+}
+
+.nitro-login-layout {
+    width: 100%;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.nitro-login-content {
+    width: 100%;
+    max-width: 660px;
+    min-width: 0;
+    margin: auto;
+    padding: clamp(28px, 5vw, 90px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.nitro-login-content h1 {
+    margin: 0 0 4px;
+    font-size: clamp(34px, 3.8vw, 45px);
+    line-height: 1.1;
+    letter-spacing: -1.4px;
+    font-weight: 800;
+    color: var(--nitro-fg, #152b65);
+}
+
+.nitro-login-subbrand {
+    margin: 0 0 27px;
+    font-size: 14px;
+    color: var(--nitro-fg-muted, #60759b);
+}
+
+.nitro-login-box {
+    padding: 17px 16px;
+    background: var(--nitro-surface-alt, #f8faff);
+    border-radius: 10px;
+}
+
+.nitro-login-box > strong {
+    display: block;
+    font-size: 13px;
+    color: var(--nitro-text);
+}
+
+.nitro-login-box > p {
+    margin: 5px 0 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--nitro-fg-muted, #8a98ac);
+}
+
+.nitro-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 11px;
+}
+
+.nitro-field label {
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--nitro-fg, #50617b);
+    margin: 0;
+}
+
+.nitro-field .form-control {
+    min-height: 42px;
+    border: 1px solid var(--nitro-border, #e3e9f3) !important;
+    border-radius: 8px !important;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--nitro-fg, #40516a);
+}
+
+.nitro-password {
+    position: relative;
+}
+
+.nitro-password .form-control {
+    padding-right: 44px;
+}
+
+.nitro-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--nitro-fg-muted, #8696ac);
+}
+
+.nitro-password-toggle[aria-pressed="true"] {
+    color: var(--nitro-accent-fg, var(--nitro-blue));
+    background: var(--nitro-tint-info, #edf3ff);
+}
+
+.nitro-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.nitro-field-hint {
+    font-size: 11px;
+    color: var(--nitro-fg-muted, #9aa8b8);
+}
+
+.nitro-count-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+    text-decoration: none !important;
+}
+
+.nitro-inline-form {
+    margin: 0;
+}
+
+.nitro-link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.nitro-login-footer {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--nitro-border, #eaf0f8);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--nitro-fg-muted, #7e90a9);
+}
+
+.nitro-login-footer > strong {
+    display: block;
+    font-size: 13px;
+    color: var(--nitro-text);
+}
+
+.nitro-login-idp .btn {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.nitro-login-content .loginerrors {
+    margin-bottom: 4px;
+}
+
+.nitro-login-alert {
+    margin: 10px 0 4px !important;
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+}
+
+/* Peserta / Admin switch (.login-choice) */
+.nitro-login-choice {
+    display: flex;
+    background: var(--nitro-surface-alt, #f0f3f8);
+    padding: 5px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+}
+
+.nitro-login-choice a {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px;
+    border-radius: 7px;
+    color: var(--nitro-fg-muted, #7588a5) !important;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none !important;
+    transition: background .15s ease, color .15s ease;
+}
+
+.nitro-login-choice a:hover {
+    color: var(--nitro-fg, #445a7c) !important;
+}
+
+.nitro-login-choice a.active {
+    background: #1765ed;
+    color: #fff !important;
+    box-shadow: 0 3px 9px #2369dd31;
+}
+
+[data-nitro-panel][hidden] {
+    display: none !important;
+}
+
+.nitro-login-box .nitro-login-submit {
+    width: 100%;
+    margin-top: 16px;
+    min-height: 44px;
+    font-size: 14px;
+}
+
+.nitro-login-box .nitro-notice {
+    margin: 12px 0 0;
+    font-size: 12px;
+}
+
+.nitro-login-box .form-control[readonly] {
+    background: var(--nitro-surface-alt, #f3f6fa);
+    color: var(--nitro-fg-muted, #6b7b92);
+}
+
+.nitro-login-footer .nitro-between > span {
+    flex: 1;
+}
+
+.nitro-btn--icon {
+    min-height: 0 !important;
+    width: 30px;
+    height: 30px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    flex: none;
+}
+
+.nitro-login-art {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    background: var(--nitro-tint-info, #eaf2ff);
+}
+
+.nitro-login-art-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* =========================================================
+   15. RESPONSIVE (matches the reference breakpoints)
+   ========================================================= */
+@media (max-width: 800px) {
+    .nitro-login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .nitro-login-content {
+        max-width: 640px;
+        padding: clamp(28px, 7vw, 50px);
+    }
+
+    .nitro-login-art {
+        order: -1;
+        min-height: 230px;
+        height: clamp(230px, 44vw, 350px);
+    }
+
+    .nitro-login-art-img {
+        object-position: center 45%;
+    }
+}
+
+@media (max-width: 699px) {
+    .nitro-head {
+        padding: 17px 19px 14px;
+    }
+
+    .nitro-brandmark {
+        width: 35px;
+        height: 35px;
+    }
+
+    .nitro-brandname {
+        font-size: 16px;
+    }
+
+    .nitro-head-plugins,
+.nitro-head-lang {
+        display: none;
+    }
+
+    /* On phones the nav becomes the bottom tab bar, as in the mobile reference */
+    .nitro-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1030;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 7px 8px max(9px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--nitro-border, #eceef2);
+        border-bottom: 0;
+        box-shadow: 0 -5px 16px #1a27400a;
+        overflow: visible;
+    }
+
+    .nitro-nav-link {
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        min-height: 66px;
+        padding: 6px 2px;
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nitro-nav-link span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    body {
+        padding-bottom: 86px;
+    }
+
+    #topofscroll,
+#page .main-inner,
+#page.drawers .main-inner {
+        padding: 24px 19px 34px !important;
+    }
+
+    #page-header h1,
+.page-header-headings h1,
+#region-main h1:first-child:not(.nitro-ui *):not(.nitro-login *) {
+        font-size: 27px !important;
+    }
+
+    .nitro-login-content {
+        padding: 40px 24px;
+    }
+
+    .nitro-login-content h1 {
+        font-size: 36px;
+    }
+}
+
+@media (max-width: 520px) {
+    .nitro-login-art {
+        min-height: 210px;
+        height: 240px;
+    }
+}
+
+/* =========================================================
+   16. PRINT & DARK MODE GUARD
+   ========================================================= */
+@media print {
+    .nitro-topbar {
+        display: none !important;
+    }
+
+    #topofscroll,
+#page .main-inner {
+        padding: 0 !important;
+    }
+}
+
+.theme-dark .nitro-topbar,
+.theme-dark .nitro-head,
+.theme-dark .nitro-nav {
+    background: var(--nitro-surface, #fff) !important;
+}
+
+/* Quiz attempt/review (below 992px): navigation moved above the questions by
+   core_renderer::nitro_inline_quiz_navigation(); the drawer toggle is not needed. */
+@media (max-width: 991.98px) {
+    body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer-right-toggle,
+body:is(#page-mod-quiz-attempt, #page-mod-quiz-review) .drawer-toggler {
+        display: none !important;
+    }
+
+    #mod_quiz_navblock.nitro-quiznav-inline {
+        display: block !important;
+        width: 100%;
+        margin: 0 0 16px !important;
+        padding: 16px !important;
+        border: 1px solid var(--nitro-border, #e7eaf1) !important;
+        border-radius: 14px !important;
+        background: var(--nitro-surface, #fff) !important;
+    }
+
+    #mod_quiz_navblock.nitro-quiznav-inline .othernav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+}
+
+/* Phones: header actions fold into a three-dot menu next to the profile. */
+@media (max-width: 699px) {
+    .nitro-head {
+        position: relative;
+    }
+
+    .nitro-iconbtn.nitro-more-toggle {
+        display: grid !important;
+        cursor: pointer;
+    }
+
+    .nitro-logout-inline {
+        display: none !important;
+    }
+
+    .nitro-head-more {
+        position: absolute;
+        top: calc(100% - 6px);
+        right: 19px;
+        z-index: 1040;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        min-width: 210px;
+        padding: 10px;
+        border: 1px solid var(--nitro-border, #e9ebf1);
+        border-radius: 14px;
+        background: var(--nitro-surface, #fff);
+        box-shadow: 0 12px 30px rgba(16, 24, 40, .16);
+    }
+
+    .nitro-head-more.is-open {
+        display: flex;
+    }
+
+    .nitro-head-more .nitro-more-label {
+        display: inline !important;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .nitro-head-more .nitro-theme-toggle,
+.nitro-head-more .nitro-more-logout {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        padding: 0 12px !important;
+    }
+
+    .nitro-head-more .nitro-theme-toggle > span {
+        grid-auto-flow: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .nitro-head-more .nitro-more-logout {
+        color: var(--nitro-danger-fg, #d92d20) !important;
+    }
+}
+
+/* =========================================================
+   17. BOOST 5.X COMPATIBILITY LAYER (STICKY TOPBAR & COLOUR MODE)
+   ========================================================= */
+#page.drawers {
+    margin-top: 0 !important;
+    height: auto !important;
+    min-height: calc(100vh - 140px);
+    overflow: visible !important;
+}
+
+body.nitro-page #page-header,
+body.nitro-page .drawer-toggles {
+    display: none !important;
+}
+
+body.pagelayout-login #page,
+body.pagelayout-login #page-content,
+body.pagelayout-login #region-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh;
+    background: var(--nitro-surface, #fff) !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-toggle {
+    min-width: 39px;
+    min-height: 39px;
+    display: grid !important;
+    place-items: center;
+    padding: 0 !important;
+    border: 1px solid var(--nitro-border, #e9ebf1) !important;
+    border-radius: 12px !important;
+    background: var(--nitro-surface, #fff) !important;
+    color: var(--nitro-fg, #45526e) !important;
+    box-shadow: none !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-toggle::after {
+    display: none !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-toggle:hover {
+    background: var(--nitro-surface-alt, #f3f6fb) !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-menu {
+    border: 1px solid var(--nitro-edge) !important;
+    border-radius: 14px !important;
+    background: var(--nitro-surface, #fff) !important;
+    box-shadow: 0 18px 45px #1a274026 !important;
+    padding: 6px !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-item {
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--nitro-fg, #394863) !important;
+}
+
+.nitro-head-colourmode .colourmodemenu .dropdown-item.active,
+.nitro-head-colourmode .colourmodemenu .dropdown-item:hover {
+    background: var(--nitro-tint-info, #edf3ff) !important;
+    color: var(--nitro-accent-fg, var(--nitro-blue)) !important;
+}
+
+/* Ensure Boost user menu dropdown renders cleanly inside .nitro-profile */
+.nitro-profile .usermenu .dropdown-toggle {
+    display: inline-flex !important;
+    align-items: center;
+}
+
+.nitro-profile .usermenu .userbutton,
+.nitro-profile .usermenu .avatars {
+    display: inline-flex !important;
+    align-items: center;
+    margin: 0 !important;
+}

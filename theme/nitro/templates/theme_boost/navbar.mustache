@@ -1,0 +1,98 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_boost/navbar
+
+    Nitro top bar: white brand header + horizontal pill navigation, overriding Boost's navbar.
+}}
+{{#output.nitro_navbar}}
+<header id="topBar" class="nitro-topbar d-print-none moodle-has-zindex">
+    <div class="nitro-head">
+        <a class="nitro-brand aabtn" href="{{homeurl}}">
+            <img class="nitro-brandmark" src="{{logourl}}" alt="" aria-hidden="true">
+            <span class="nitro-brandname">{{brandtitle}}<small>{{brandsub}}</small></span>
+        </a>
+
+        <div class="nitro-head-actions">
+            {{! On desktop these sit inline; on phones they fold into the three-dot menu. }}
+            <div class="nitro-head-more" id="nitro-head-more">
+                {{{ output.edit_switch }}}
+
+                {{#output.colour_mode_menu}}
+                    <div class="nitro-head-colourmode">{{{ . }}}</div>
+                {{/output.colour_mode_menu}}
+
+                {{#loggedin}}
+                    <div class="nitro-head-plugins">{{{ output.navbar_plugin_output }}}</div>
+                    <a class="nitro-iconbtn nitro-more-logout" href="{{logouturl}}">{{{logouticon}}}<span class="nitro-more-label">{{#str}}logout{{/str}}</span></a>
+                {{/loggedin}}
+            </div>
+
+            {{#loggedin}}
+                {{#usermenu}}
+                    <div class="nitro-profile" title="{{fullname}}" data-region="usermenu">
+                        {{> core/user_menu }}
+                    </div>
+                {{/usermenu}}
+                <a class="nitro-iconbtn nitro-logout-inline" href="{{logouturl}}" aria-label="{{#str}}logout{{/str}}" title="{{#str}}logout{{/str}}">{{{logouticon}}}</a>
+            {{/loggedin}}
+
+            {{^loggedin}}
+                <a class="nitro-btn nitro-btn--sm" href="{{loginurl}}">{{#str}}login{{/str}}</a>
+            {{/loggedin}}
+
+            <button type="button" class="nitro-iconbtn nitro-more-toggle" aria-expanded="false" aria-controls="nitro-head-more"
+                    aria-label="{{#str}}more{{/str}}" title="{{#str}}more{{/str}}">{{{moreicon}}}</button>
+        </div>
+    </div>
+
+    {{#hasnavitems}}
+        <nav class="nitro-nav" aria-label="Menu utama">
+            {{#navitems}}
+                <a class="nitro-nav-link {{#active}}active{{/active}}" href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{{icon}}}<span>{{label}}</span></a>
+            {{/navitems}}
+        </nav>
+    {{/hasnavitems}}
+</header>
+{{#js}}
+(function() {
+    var btn = document.querySelector('.nitro-more-toggle');
+    var menu = document.getElementById('nitro-head-more');
+    if (!btn || !menu) {
+        return;
+    }
+    var set = function(open) {
+        menu.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        set(!menu.classList.contains('is-open'));
+    });
+    document.addEventListener('click', function(e) {
+        if (!menu.contains(e.target)) {
+            set(false);
+        }
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            set(false);
+        }
+    });
+})();
+{{/js}}
+{{/output.nitro_navbar}}
